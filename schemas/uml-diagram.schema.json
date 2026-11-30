@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/uml-diagram@2/schemas/uml-diagram.schema.json",
+  "title": "UML diagram data block",
+  "description": "Settings and the starting diagrams of the three tabs, which learners can reset to. Every key is optional and keeps its default; settings are merged over their defaults. Positions and lengths are canvas pixels.",
+  "type": "object",
+  "properties": {
+    "globalSettings": {
+      "type": "object",
+      "description": "Settings of the whole widget.",
+      "properties": {
+        "classDiagramEnabled": {"type": "boolean", "default": true, "description": "Class diagram tab; false hides it."},
+        "objectDiagramEnabled": {"type": "boolean", "default": true, "description": "Object diagram tab; false hides it."},
+        "sequenceDiagramEnabled": {"type": "boolean", "default": true, "description": "Sequence diagram tab; false hides it."},
+        "useCheckpoint": {"type": "boolean", "default": true, "description": "A learner's reset returns to the authored diagram, not to an empty one."},
+        "validationMode": {"enum": ["off", "all", "custom"], "default": "off", "description": "Which check… rules apply. off: none; all: every one, whatever its flag; custom: those set true in the diagram's settings. Broken rules are marked; forbidden relations are refused."}
+      }
+    },
+    "classSettings": {"$ref": "#/$defs/classSettings", "description": "Tools, limits and checks of the class diagram."},
+    "objectSettings": {"$ref": "#/$defs/classSettings", "description": "The same for the object diagram, with other defaults: of the element and relation tools only objectExists and the three associations are true; protectedExists, packageExists, showVisibilityInObjects, checkEmptyClassNames, checkConstructorReturnType, checkDependencyStereotypeSyntax and checkRelationMultiplicitySyntax are false."},
+    "sequenceSettings": {
+      "type": "object",
+      "description": "Tools, limits and checks of the sequence diagram. A …Exists flag offers a tool; false hides it, authored elements stay. Booleans default to true unless a default is given.",
+      "properties": {
+        "synchronousMessageExists": {"type": "boolean", "description": "sync messages."},
+        "asynchronousMessageExists": {"type": "boolean", "description": "async messages."},
+        "replyMessageExists": {"type": "boolean", "description": "reply messages."},
+        "createMessageExists": {"type": "boolean", "description": "create messages."},
+        "destroyMessageExists": {"type": "boolean", "description": "destroy messages."},
+        "foundMessageExists": {"type": "boolean", "description": "found messages."},
+        "lostMessageExists": {"type": "boolean", "description": "lost messages."},
+        "optionalFragmentExists": {"type": "boolean", "description": "opt fragments."},
+        "alternativeFragmentExists": {"type": "boolean", "description": "alt fragments."},
+        "loopFragmentExists": {"type": "boolean", "description": "loop fragments."},
+        "activationExists": {"type": "boolean", "description": "Activations."},
+        "iconsInObjectBoxExists": {"type": "boolean", "description": "The lifeline icon picker; authored icons still show."},
+        "maxNumberOfLifelines": {"type": "integer", "default": 10, "description": "Most lifelines. Learners can always add lifelines up to it; set it to the authored number to allow no new ones."},
+        "maxNumberOfMessages": {"type": "integer", "default": 50, "description": "Most messages."},
+        "maxNumberOfFragments": {"type": "integer", "default": 10, "description": "Most fragments."},
+        "maxNumberOfActivations": {"type": "integer", "default": 20, "description": "Most activations."},
+        "checkForEmptyObjectNames": {"type": "boolean", "description": "Lifelines need a name."},
+        "checkForEmptyClassNames": {"type": "boolean", "default": false, "description": "Lifelines need a className."},
+        "checkForFirstLetterOfObject": {"type": "boolean", "description": "Lifeline names lowercase first, no spaces."},
+        "checkForFirstLetterOfClass": {"type": "boolean", "description": "Class names uppercase first, no spaces."},
+        "checkForFirstLetterOfMessages": {"type": "boolean", "description": "Message names lowercase first, except replies and names starting with <; assignments without spaces."},
+        "checkForEmptyGuards": {"type": "boolean", "description": "Guards not empty."},
+        "checkForFragmentOverlap": {"type": "boolean", "description": "Marks overlapping fragments; needs true even in all mode."}
+      }
+    },
+    "classDiagramData": {"description": "The class diagram. Default: empty.", "anyOf": [{"$ref": "#/$defs/diagram"}, {"type": "string", "description": "It as JSON text."}]},
+    "objectDiagramData": {"description": "The object diagram: nodes of type object, links of type association-undirected. Default: empty.", "anyOf": [{"$ref": "#/$defs/diagram"}, {"type": "string", "description": "It as JSON text."}]},
+    "sequenceModelData": {
+      "type": "object",
+      "description": "The sequence diagram. Default: one lifeline. All y are absolute.",
+      "required": ["lifelines", "messages"],
+      "properties": {
+        "lifelines": {
+          "type": "array",
+          "description": "Left to right, 250 px apart: an 80 px head box above a dashed line.",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "y", "length"],
+            "properties": {
+              "id": {"type": "string", "description": "Unique id."},
+              "name": {"type": "string", "description": "Object name, shown as name : className."},
+              "className": {"type": "string", "description": "Its class."},
+              "stereotype": {"type": "string", "description": "Shown above the name."},
+              "icon": {"enum": ["", "none", "user", "users", "device-desktop", "device-mobile", "world", "server", "cloud", "database", "api", "settings", "lock", "mail", "file", "clock", "credit-card"], "description": "Icon in the head; user marks an actor."},
+              "y": {"type": "number", "description": "Top of the head: 40, or the y of the create message creating it."},
+              "length": {"type": "number", "minimum": 120, "description": "The line ends at y + length or at a destroy message."},
+              "activations": {
+                "type": "array",
+                "description": "Activation bars; one starting inside another is nested.",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "y", "length"],
+                  "properties": {
+                    "id": {"type": "string", "description": "Unique id."},
+                    "y": {"type": "number", "description": "Top, at the message starting it."},
+                    "length": {"type": "number", "minimum": 15, "description": "Height."}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "messages": {
+          "type": "array",
+          "description": "Between y + 100 and y + length - 20 of their lifelines; best 40 to 60 px apart.",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "sourceId", "targetId", "y", "name"],
+            "properties": {
+              "id": {"type": "string", "description": "Unique id."},
+              "type": {"enum": ["sync", "async", "reply", "create", "destroy", "found", "lost"], "description": "sync: filled head; async: open head; reply and create: dashed; create points at the head of the lifeline it creates; destroy ends the target lifeline; found comes from outside, lost goes outside."},
+              "sourceId": {"type": "string", "description": "Sender lifeline id; \"external\" for found."},
+              "targetId": {"type": "string", "description": "Receiver lifeline id, the sender's for a self-message; \"external\" for lost."},
+              "y": {"type": "number", "description": "Height of the arrow; for create the created lifeline's y, the arrow is 40 px lower."},
+              "name": {"type": "string", "description": "Call or reply, such as \"pay(total)\"."},
+              "assignment": {"type": "string", "description": "Result variable, shown as assignment = name."}
+            }
+          }
+        },
+        "fragments": {
+          "type": "array",
+          "description": "Combined fragments around messages.",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "startLifelineId", "endLifelineId", "y", "operands"],
+            "properties": {
+              "id": {"type": "string", "description": "Unique id."},
+              "type": {"enum": ["opt", "alt", "loop"], "description": "Optional, alternatives or loop."},
+              "startLifelineId": {"type": "string", "description": "Leftmost lifeline spanned."},
+              "endLifelineId": {"type": "string", "description": "Rightmost lifeline spanned."},
+              "y": {"type": "number", "description": "Top, about 35 px above its first message."},
+              "operands": {
+                "type": "array",
+                "minItems": 1,
+                "description": "Regions stacked down from y; alt has one per branch.",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "guard", "height"],
+                  "properties": {
+                    "id": {"type": "string", "description": "Unique id."},
+                    "guard": {"type": "string", "description": "Condition such as \"[valid]\"; the last of an alt \"[else]\"."},
+                    "height": {"type": "number", "minimum": 30, "description": "Height, around its messages."}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "classSettings": {
+      "type": "object",
+      "description": "A …Exists flag offers a tool; false hides it, authored elements stay. Booleans default to true unless a default is given.",
+      "properties": {
+        "standardExists": {"type": "boolean", "description": "Standard classes."},
+        "abstractExists": {"type": "boolean", "description": "Abstract classes."},
+        "interfaceExists": {"type": "boolean", "description": "Interfaces."},
+        "enumExists": {"type": "boolean", "description": "Enums."},
+        "objectExists": {"type": "boolean", "default": false, "description": "Objects."},
+        "parameterizedExists": {"type": "boolean", "description": "Parameterized classes."},
+        "recordExists": {"type": "boolean", "description": "Records."},
+        "dataTypeExists": {"type": "boolean", "description": "Data types."},
+        "annotationExists": {"type": "boolean", "description": "Annotations."},
+        "associationClassExists": {"type": "boolean", "description": "The Save & Add Association Class button of associations."},
+        "associationExists": {"type": "boolean", "description": "Directed associations."},
+        "associationBidirectionalExists": {"type": "boolean", "description": "Bidirectional associations."},
+        "associationUndirectedExists": {"type": "boolean", "description": "Undirected associations."},
+        "inheritanceExists": {"type": "boolean", "description": "Inheritance."},
+        "realizationExists": {"type": "boolean", "description": "Realization."},
+        "compositionExists": {"type": "boolean", "description": "Composition."},
+        "aggregationExists": {"type": "boolean", "description": "Aggregation."},
+        "dependencyExists": {"type": "boolean", "description": "Dependency."},
+        "protectedExists": {"type": "boolean", "description": "Protected visibility (public, private always)."},
+        "packageExists": {"type": "boolean", "description": "Package visibility."},
+        "showMethodsInObjects": {"type": "boolean", "default": false, "description": "Methods in objects."},
+        "showParametersInObjects": {"type": "boolean", "default": false, "description": "Parameters in object drawers."},
+        "showModifiersInObjects": {"type": "boolean", "default": false, "description": "Static, final in object drawers."},
+        "showVisibilityInObjects": {"type": "boolean", "description": "Visibility in objects."},
+        "maxClasses": {"type": "integer", "default": 20, "description": "Most classes or objects."},
+        "maxRelations": {"type": "integer", "default": 20, "description": "Most relations."},
+        "maxNumberRelationsBetweenTwoClasses": {"type": "integer", "default": 3, "description": "Most relations per pair."},
+        "checkEmptyClassNames": {"type": "boolean", "description": "Classes need a name."},
+        "checkEmptyObjectNames": {"type": "boolean", "description": "Objects need an objectName."},
+        "checkEmptyAttrMethParamFields": {"type": "boolean", "description": "Members, parameters need name and type."},
+        "checkConstructorReturnType": {"type": "boolean", "description": "Constructors without return type."},
+        "checkUniqueNames": {"type": "boolean", "description": "Class names unique in the diagram, attribute names in their class, parameter names in their method."},
+        "checkNamingConventions": {"type": "boolean", "description": "Classes start uppercase, objects and members lowercase; no spaces."},
+        "checkModifiers": {"type": "boolean", "description": "Modifiers fit the type, e.g. public interface members."},
+        "checkClassConnections": {"type": "boolean", "description": "Type changes fit the relations."},
+        "checkNoConstructorsInObjects": {"type": "boolean", "description": "No constructors in objects."},
+        "checkDependencyStereotypeSyntax": {"type": "boolean", "description": "Dependency names in << >> or « »."},
+        "checkRelationMultiplicitySyntax": {"type": "boolean", "description": "Multiplicities like 1, 0..1, *, 1..*."},
+        "checkRelationalLogic": {"type": "boolean", "description": "Refuses relations UML forbids, e.g. inheritance cycles."}
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "description": "{\"drawflow\":{\"Home\":{\"data\":{\"1\":node,…}}}}",
+      "required": ["drawflow"],
+      "properties": {
+        "drawflow": {
+          "type": "object",
+          "description": "Holds Home.",
+          "required": ["Home"],
+          "properties": {
+            "Home": {
+              "type": "object",
+              "description": "Holds data.",
+              "required": ["data"],
+              "properties": {"data": {"type": "object", "description": "Nodes by id.", "additionalProperties": {"$ref": "#/$defs/node"}}}
+            }
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "description": "A class or object. The widget also writes name, class, html and typenode, which it does not read.",
+      "required": ["id", "pos_x", "pos_y", "data"],
+      "properties": {
+        "id": {"type": "integer", "description": "Equal to its key."},
+        "pos_x": {"type": "number", "description": "Left edge; columns about 380 px apart."},
+        "pos_y": {"type": "number", "description": "Top edge; rows about 330 px apart."},
+        "data": {"anyOf": [{"$ref": "#/$defs/classData"}, {"$ref": "#/$defs/proxyData"}], "description": "The class or object."},
+        "outputs": {
+          "type": "object",
+          "description": "Relations stored on their source class, one port each: output_1, output_2, …. The source is the subclass for inheritance, the implementing class for realization and the part for composition and aggregation, never the superclass, interface or whole.",
+          "additionalProperties": {
+            "type": "object",
+            "description": "A port.",
+            "required": ["connections"],
+            "properties": {
+              "connections": {
+                "type": "array",
+                "description": "Its relation.",
+                "items": {
+                  "type": "object",
+                  "required": ["node", "output"],
+                  "properties": {
+                    "node": {"type": ["string", "integer"], "description": "Target id: the superclass, interface or whole of those relation types."},
+                    "output": {"type": "string", "description": "Port on the target: input_1, input_2, … per relation into it."},
+                    "data": {
+                      "type": "object",
+                      "description": "Type and labels; empty labels can be left out.",
+                      "properties": {
+                        "connectionType": {"enum": ["association", "association-bidirectional", "association-undirected", "inheritance", "realization", "composition", "aggregation", "dependency"], "description": "Heads sit at the target (bidirectional: both ends; undirected or missing: none): the superclass or interface for inheritance and realization, the whole for composition and aggregation. realization and dependency are dashed."},
+                        "relationName": {"type": "string", "description": "Middle label; a dependency's stereotype, e.g. «use»."},
+                        "sourceMultiplicity": {"type": "string", "description": "At the source end, e.g. 1 or 0..*."},
+                        "targetMultiplicity": {"type": "string", "description": "At the target end."},
+                        "sourceRole": {"type": "string", "description": "Role at the source end."},
+                        "targetRole": {"type": "string", "description": "Role at the target end."}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "inputs": {"type": "object", "description": "Mirror of the relations ending here; not read, can be left out."}
+      }
+    },
+    "classData": {
+      "type": "object",
+      "required": ["type", "name", "attributes", "methods", "enumValues"],
+      "properties": {
+        "type": {"enum": ["standard", "abstract", "interface", "enum", "object", "param-class", "datatype", "record", "annotation"], "description": "Kind; param-class takes template parameters."},
+        "name": {"type": "string", "description": "Class name; an object's class or \"\"."},
+        "objectName": {"type": "string", "description": "Object name, shown as objectName : name."},
+        "attributes": {
+          "type": "array",
+          "description": "Attributes.",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+              "visibility": {"enum": ["public", "private", "protected", "package"], "description": "+ - # ~; objects hide it by default."},
+              "name": {"type": "string", "description": "Name."},
+              "type": {"type": "string", "description": "Type; in an object the value, such as \"\\\"Lena\\\"\" or \"17\"."},
+              "isStatic": {"type": "boolean", "description": "Static, underlined."},
+              "isFinal": {"type": "boolean", "description": "Shows {readOnly}."},
+              "isParam": {"type": "boolean", "description": "Template parameter of a param-class."}
+            }
+          }
+        },
+        "methods": {
+          "type": "array",
+          "description": "Methods; [] in objects.",
+          "items": {
+            "type": "object",
+            "required": ["name", "returnType", "parameters"],
+            "properties": {
+              "visibility": {"enum": ["public", "private", "protected", "package"], "description": "+ - # ~."},
+              "name": {"type": "string", "description": "Name; a constructor's is the class name."},
+              "returnType": {"type": "string", "description": "\"\" for a constructor."},
+              "parameters": {"type": "array", "description": "Parameters.", "items": {"type": "object", "required": ["name", "type"], "properties": {"name": {"type": "string", "description": "Name."}, "type": {"type": "string", "description": "Type."}}}},
+              "isStatic": {"type": "boolean", "description": "Static, underlined."},
+              "isFinal": {"type": "boolean", "description": "Shows {final}."}
+            }
+          }
+        },
+        "enumValues": {"type": "array", "items": {"type": "string"}, "description": "Literals of an enum; [] for other kinds."},
+        "associatedConnectionId": {"type": "string", "description": "Makes it the association class of relation node_in_node-<target>_node_out_node-<source>_<output_N>_<input_M>."}
+      }
+    },
+    "proxyData": {
+      "type": "object",
+      "description": "Invisible target of a self-relation, written by the widget.",
+      "required": ["isProxy", "parentNodeId"],
+      "properties": {
+        "isProxy": {"const": true, "description": "Marks a proxy."},
+        "parentNodeId": {"type": "string", "description": "Id of the looping class."}
+      }
+    }
+  }
+}

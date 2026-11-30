@@ -49,13 +49,14 @@ export function relationIssues(diagram: ClassDiagram, mode: string, sourceId: st
         add(msg("Inheritance cycles are not allowed."));
     }
 
+    // the part is the source and the whole the target, where the diamond is drawn
     if (mode === 'composition' || mode === 'aggregation') {
-        if (['interface', 'enum', 'datatype', 'annotation'].includes(sType)) add(msg("Selected class type cannot own compositions or aggregations."));
-        if (['enum', 'datatype', 'annotation'].includes(tType)) add(msg("Selected class type cannot be part of a composition or aggregation."));
+        if (['interface', 'enum', 'datatype', 'annotation'].includes(tType)) add(msg("Selected class type cannot own compositions or aggregations."));
+        if (['enum', 'datatype', 'annotation'].includes(sType)) add(msg("Selected class type cannot be part of a composition or aggregation."));
     }
 
     if (mode === 'composition') {
-        if (diagram.hasCompositionOwner(targetId)) add(msg("This class is already part of a composition. A class can only have one owner."));
+        if (diagram.hasCompositionOwner(sourceId)) add(msg("This class is already part of a composition. A class can only have one owner."));
         if (diagram.reaches(targetId, sourceId, ['composition'])) add(msg("A class cannot directly or indirectly own itself."));
     }
 

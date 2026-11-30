@@ -21,26 +21,16 @@ import { parsePlantUml, type PlantUmlResult } from "../model/exchange/plantuml-i
 import { classDiagramToSvg, sequenceToSvg } from "../model/exchange/svg-export";
 
 /**
- * Interactive editor for UML class, object and sequence diagrams.
- * Authors configure the available diagram types, elements, limits and validation rules and can provide a
- * starting diagram that learners can reset to. Learners model their solution directly in the widget.
- * @slot data - Direct application/json block stores diagram settings and authored models.
+ * Modelling workspace in which learners draw UML class, object and sequence diagrams, one tab each.
+ * Use it for modelling exercises: give a partial starting diagram, hide the tools that are not needed and disable
+ * unused tabs; learners can reset to the authored diagrams. It has no answer key: the checks only cover UML rules
+ * and naming. All content is one child `<script type="application/json" slot="data">`; without it, all three tabs
+ * start empty (the sequence diagram with one lifeline).
+ *
+ * @data {schemas/uml-diagram.schema.json} - Settings and the starting class, object and sequence diagrams.
+ * @slot data - The data block.
  * @part tabs - The row of diagram tabs above the frame.
  * @part frame - The bordered frame around the toolbar and the canvas.
- *
- * Theme: the text and line color of the diagrams follow `--ww-text-color`, the font follows `--ww-font-family`, and
- * the selected and hovered marks and the active tab follow `--ww-theme-accent-1`; without them the colors are unchanged.
- * Pointer, touch and keyboard: every class, relation, lifeline and message is focusable on the canvas, arrow keys move it,
- * Enter opens its drawer, Delete removes it and a long press opens the menu. The widget is laid out for widths from
- * 300 to 2100 px. On paper the toolbars and controls are left out and the shown diagram is fitted to the page and printed whole.
- *
- * Conversions: the shown diagram exports as PlantUML (`.puml`, also as a `pre`), as SVG (`image/svg+xml`, also as an
- * `img` with a data URL) and, with the settings, all diagrams as JSON (`.json`, the content of the data block, lossless).
- * PlantUML and SVG carry names, members, relation types, multiplicities and relation names (class and object diagrams),
- * or lifelines, messages, activations and fragments (sequence diagrams); they drop settings, positions (they are laid out
- * again on import), relation roles, and the other two diagrams. A PlantUML file or `pre` with classes becomes the class
- * diagram, one with `object` the object diagram and one with participants the sequence diagram; lines outside this
- * subset are skipped. The JSON file replaces the settings and all three diagrams.
  */
 @customElement("webwriter-uml-diagram")
 export class WebwriterUmlDiagram extends LitElementWw {
@@ -84,6 +74,7 @@ export class WebwriterUmlDiagram extends LitElementWw {
         openSettings: { label: (widget: {msg: MsgFn}) => widget.msg("Configure diagrams"), icon: "Settings", intent: "default" as const },
     };
 
+    /** @internal Localization controller */
     localize = localizer(this, {
         sourceLocale,
         targetLocales,
@@ -91,35 +82,39 @@ export class WebwriterUmlDiagram extends LitElementWw {
         prefer: { pt: "pt-PT" },
         drawer: true,
     });
+    /** @internal Translates a source string */
     msg = this.localize.msg;
 
-    /** Class diagram settings as JSON: available class and relation types, limits and validation rules */
+    /** Class diagram settings: the `classSettings` key of the data block. */
     @property({ attribute: false })
     accessor classSettings: ClassSettings = ClassSettings.getInitialClassDiagramSettings();
 
-    /** Object diagram settings as JSON: available elements, displayed details, limits and validation rules */
+    /** Object diagram settings: the `objectSettings` key of the data block. */
     @property({ attribute: false })
     accessor objectSettings: ClassSettings = ClassSettings.getInitialObjectDiagramSettings();
 
-    /** Sequence diagram settings as JSON: available messages, fragments and activations, limits and validation rules */
+    /** Sequence diagram settings: the `sequenceSettings` key of the data block. */
     @property({ attribute: false })
     accessor sequenceSettings: SequenceSettings = SequenceSettings.getInitialSequenceSettings();
 
-    /** Global settings as JSON: enabled diagram types, checkpoint reset and validation mode */
+    /** Settings of the whole widget: the `globalSettings` key of the data block. */
     @property({ attribute: false })
     accessor globalSettings: GlobalSettings = GlobalSettings.getInitialGlobalSettings();
 
-    /** Currently shown diagram: `class-diagram`, `object-diagram` or `sequence-diagram` */
-    @property({ attribute: 'diagram-type', reflect: true }) accessor diagramType: string = "class-diagram";
+    /**
+     * The diagram tab that is shown. A type that `globalSettings` disables is still shown, with its tab; other values
+     * show an empty frame.
+     */
+    @property({ attribute: 'diagram-type', reflect: true }) accessor diagramType: "class-diagram" | "object-diagram" | "sequence-diagram" = "class-diagram";
 
-    /** Sequence diagram content as JSON (lifelines, messages and fragments) */
+    /** The sequence diagram: the `sequenceModelData` key of the data block. */
     @property({ attribute: false })
     accessor sequenceModelData: SequenceModel = SequenceModel.getInitialModel();
 
-    /** Class diagram content as JSON */
+    /** The class diagram as JSON text; the `classDiagramData` key of the data block holds it as an object. */
     @property({ attribute: false }) accessor classDiagramData: string = '';
 
-    /** Object diagram content as JSON */
+    /** The object diagram as JSON text; the `objectDiagramData` key of the data block holds it as an object. */
     @property({ attribute: false }) accessor objectDiagramData: string = '';
 
     @state() private accessor settingsOpen = false;
@@ -252,6 +247,7 @@ export class WebwriterUmlDiagram extends LitElementWw {
         this._pendingSaves.clear();
     }
 
+    /** Opens the dialog with all settings, as the "Configure diagrams" action does */
     openSettings() {
         this.settingsOpen = true;
     }
@@ -449,7 +445,7 @@ export class WebwriterUmlDiagram extends LitElementWw {
     }
 
     /** Handler to change the active diagram type and switch views */
-    private _handleChangeDiagram(newType: string) {
+    private _handleChangeDiagram(newType: WebwriterUmlDiagram["diagramType"]) {
         if (this.diagramType !== newType) {
             this.diagramType = newType;
         }

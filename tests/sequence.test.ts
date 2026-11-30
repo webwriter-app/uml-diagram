@@ -42,7 +42,7 @@ for (const mode of modes) {
       const model = editor.model;
       assert.equal(editor.shadowRoot.querySelectorAll('ww-group[data-ww-key^="l:"]').length, model.lifelines.length, "lifelines");
       assert.equal(editor.shadowRoot.querySelectorAll('ww-group[data-ww-key^="m:"]').length, model.messages.length, "messages");
-      assert.equal(editor.shadowRoot.querySelectorAll('ww-group[data-ww-key^="a:"]').length, model.lifelines.reduce((n: number, l: any) => n + l.activations.length, 0), "activations");
+      assert.equal(editor.shadowRoot.querySelectorAll('ww-group[data-ww-key^="a:"]').length, model.lifelines.reduce((n: number, l: any) => n + (l.activations?.length ?? 0), 0), "activations");
       assert.equal(editor.shadowRoot.querySelectorAll('ww-group[data-ww-key^="f:"]').length, model.fragments.length, "fragments");
       assert.isNull(editor.shadowRoot.querySelector("svg#canvas"), "no svg canvas");
       assert.isNull(editor.shadowRoot.querySelector("[data-bound]"), "nothing is bound by interact.js");
