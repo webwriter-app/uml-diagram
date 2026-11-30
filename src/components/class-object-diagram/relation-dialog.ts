@@ -536,7 +536,7 @@ export class RelationDialog extends LitElementWw {
 
                     <div style="display: flex; gap: 10px;">
                         
-                        ${((type === 'association' || type === 'association-bidirectional' || type === 'association-undirected') && !isObjectDiagram) ? html`
+                        ${((type === 'association' || type === 'association-bidirectional' || type === 'association-undirected') && !isObjectDiagram && this.settings.associationClassExists) ? html`
                             <sl-button @click=${this._saveAndAddClass}>
                                 <sl-icon slot="prefix" src=${plusIcon}></sl-icon>
                                 ${this.msg("Save & Add Association Class")}

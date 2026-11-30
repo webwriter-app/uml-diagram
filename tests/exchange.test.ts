@@ -11,7 +11,7 @@ const file = (text: string, name: string, type = "text/plain") => new File([text
 const classes = (host: any) => Object.values<any>(JSON.parse(host.classDiagramData).drawflow.Home.data).filter(node => !node.data.isProxy);
 const relations = (host: any) => {
   const nodes = JSON.parse(host.classDiagramData).drawflow.Home.data;
-  return Object.values<any>(nodes).flatMap(node => Object.values<any>(node.outputs).flatMap(port => port.connections.map((c: any) => ({ from: node.data.name, to: nodes[c.node].data.name, ...c.data }))));
+  return Object.values<any>(nodes).flatMap(node => Object.values<any>(node.outputs ?? {}).flatMap(port => port.connections.map((c: any) => ({ from: node.data.name, to: nodes[c.node].data.name, ...c.data }))));
 };
 const apply = async (host: any, key: string, text: string, name = "x.puml") => (await host[key](file(text, name)))();
 
@@ -178,8 +178,12 @@ for (const mode of modes) {
     it("round trip: export then import gives the same classes, members and relations", async function () {
       const host = await mount(mode);
       const canonical = (value: any): any => Array.isArray(value) ? value.map(canonical) : value && typeof value === "object" ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
-      const names = (h: any) => classes(h).map(node => JSON.stringify(canonical({ ...node.data, associatedConnectionId: "" }))).sort();
-      const edges = (h: any) => relations(h).map(r => JSON.stringify(canonical({ ...r, sourceRole: r.sourceRole ?? "", targetRole: r.targetRole ?? "" }))).sort();
+      // fields that stored data may leave out count with their defaults
+      const withDefaults = (data: any) => ({ objectName: "", ...data, associatedConnectionId: "",
+        attributes: data.attributes.map((a: any) => ({ isStatic: false, isFinal: false, isParam: false, ...a })),
+        methods: data.methods.map((m: any) => ({ isStatic: false, isFinal: false, ...m })) });
+      const names = (h: any) => classes(h).map(node => JSON.stringify(canonical(withDefaults(node.data)))).sort();
+      const edges = (h: any) => relations(h).map(r => JSON.stringify(canonical({ relationName: "", sourceMultiplicity: "", targetMultiplicity: "", ...r, sourceRole: r.sourceRole ?? "", targetRole: r.targetRole ?? "" }))).sort();
       const [classesBefore, edgesBefore] = [names(host), edges(host)];
       assert.isAbove(edgesBefore.length, 2);
       await apply(host, "importPlantUml", await host.exportPlantUml().text());
@@ -190,8 +194,8 @@ for (const mode of modes) {
     it("round trip of the sequence diagram keeps lifelines, messages and fragments", async function () {
       const host = await mount(mode, { html: sequenceSnippet });
       const summary = (model: any) => ({
-        lifelines: model.lifelines.map((l: any) => [l.name, l.className, l.icon === "user" ? "user" : "other", l.activations.length]),
-        messages: [...model.messages].sort((a: any, b: any) => a.y - b.y).map((m: any) => [m.name, m.assignment, m.type]),
+        lifelines: model.lifelines.map((l: any) => [l.name, l.className, l.icon === "user" ? "user" : "other", l.activations?.length ?? 0]),
+        messages: [...model.messages].sort((a: any, b: any) => a.y - b.y).map((m: any) => [m.name, m.assignment ?? "", m.type]),
         fragments: model.fragments.map((f: any) => [f.type, f.operands.map((o: any) => o.guard)]),
       });
       const before = summary(host.sequenceModelData);

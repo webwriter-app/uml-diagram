@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/uml-diagram",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Create and practice UML class, object, and sequence diagrams.",
   "keywords": [
     "webwriter-widget",
@@ -212,6 +212,7 @@
     "./editing-config.json": "./editing-config.json",
     "./snippets/library-loan.html": "./snippets/library-loan.html",
     "./snippets/online-shop-checkout.html": "./snippets/online-shop-checkout.html",
+    "./schemas/*": "./schemas/*",
     "./custom-elements.json": "./custom-elements.json"
   },
   "customElements": "custom-elements.json",

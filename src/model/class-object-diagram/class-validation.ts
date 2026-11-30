@@ -377,18 +377,18 @@ export function getClassValidationIssues(
                 }
             }
 
-            // composition and aggregation rules
+            // composition and aggregation rules: the part is the source, the whole the target
             if (c.type === 'composition' || c.type === 'aggregation') {
-                const invalidSourceTypes = ['interface', 'enum', 'datatype', 'annotation'];
-                const invalidTargetTypes = ['enum', 'datatype', 'annotation'];
-                if (c.direction === 'source' && invalidSourceTypes.includes(d.type)) {
+                const invalidWholeTypes = ['interface', 'enum', 'datatype', 'annotation'];
+                const invalidPartTypes = ['enum', 'datatype', 'annotation'];
+                if (c.direction === 'target' && invalidWholeTypes.includes(d.type)) {
                     issues.push({
                         target: 'classtype',
                         message: msg("Selected class type cannot own compositions or aggregations."),
                         settingKey: 'checkClassConnections'
                     });
                 }
-                if (c.direction === 'target' && invalidTargetTypes.includes(d.type)) {
+                if (c.direction === 'source' && invalidPartTypes.includes(d.type)) {
                     issues.push({
                         target: 'classtype',
                         message: msg("Selected class type cannot be part of a composition or aggregation."),

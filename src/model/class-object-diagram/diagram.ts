@@ -304,9 +304,9 @@ export class ClassDiagram {
         return this.relations().some(r => r.source === source && r.target === target && this.typeOf(r) === type);
     }
 
-    /** Whether a class is the part of a composition */
-    hasCompositionOwner(target: string): boolean {
-        return this.relations().some(r => r.target === target && this.typeOf(r) === 'composition');
+    /** Whether a class is the part of a composition: the source of one, as the diamond is drawn at the whole */
+    hasCompositionOwner(part: string): boolean {
+        return this.relations().some(r => r.source === part && this.typeOf(r) === 'composition');
     }
 
     /** Whether the target already reaches the source along relations of these types (a new relation would close a cycle) */
