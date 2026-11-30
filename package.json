@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/uml-diagram",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Create and practice UML class, object, and sequence diagrams.",
   "keywords": [
     "webwriter-widget",

@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Uml Diagram (`@webwriter/uml-diagram@2.1.2`)
-[License: MIT](LICENSE) · Version 2.1.2 · `npm install @webwriter/uml-diagram`
+# Uml Diagram (`@webwriter/uml-diagram@2.2.0`)
+[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/uml-diagram`
 
 Create and practice UML class, object, and sequence diagrams.
 <!-- webwriter:metadata:end -->
