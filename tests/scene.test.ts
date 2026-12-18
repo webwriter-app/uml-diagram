@@ -36,7 +36,12 @@ for (const mode of modes) {
       const host = await mount(mode);
       const editor = await ready(host);
       const log: string[] = [];
-      for (const type of ["ww-transactionstart", "ww-move", "ww-transactionend"]) editor.addEventListener(type, () => log.push(type));
+      editor.addEventListener("ww-transaction", (event: Event) => {
+        log.push("start");
+        const { signal } = (event as CustomEvent<{ signal: AbortSignal }>).detail;
+        signal.addEventListener("abort", () => log.push("end"), { once: true });
+      });
+      editor.addEventListener("ww-move", () => log.push("ww-move"));
       const first = editor.diagram.relations().find((r: any) => r.from === "1" || r.to === "1");
       const scene = editor.shadowRoot.querySelector("ww-scene");
       const path = () => ({ points: scene.drawingOf(editor.shadowRoot.querySelector(`ww-path[data-ww-key="${first.id}"]`)).points });
@@ -45,7 +50,7 @@ for (const mode of modes) {
       let live = "";
       await dragBy(nodeOf(editor, "1"), 40, 30, async () => { live = JSON.stringify(path().points); });
       await until(() => Math.abs(editor.diagram.node("1").pos_x - (x + 40)) < 2, "model moved");
-      assert.equal(log.join(), "ww-transactionstart,ww-move,ww-transactionend", "events");
+      assert.equal(log.join(), "start,ww-move,end", "events");
       assert.notEqual(live, before, "the relation followed during the drag");
       assert.notEqual(JSON.stringify(path().points), before, "the relation follows after the drop");
       assert.isNull(editor.shadowRoot.querySelector("ww-path[data-ww-key]").points, "the relation is not drawn from points of the widget");

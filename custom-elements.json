@@ -30,38 +30,16 @@
             {
               "kind": "field",
               "name": "options",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ diagramType: { type: \"select\" as const, label: (widget: {msg: MsgFn}) => widget.msg(\"Diagram to show\"), options: [ { value: \"class-diagram\", label: (widget: {msg: MsgFn}) => widget.msg(\"Class diagram\") }, { value: \"object-diagram\", label: (widget: {msg: MsgFn}) => widget.msg(\"Object diagram\") }, { value: \"sequence-diagram\", label: (widget: {msg: MsgFn}) => widget.msg(\"Sequence diagram\") }, ], }, }"
+              "readonly": true
             },
             {
               "kind": "field",
-              "name": "convertFrom",
+              "name": "conversions",
               "type": {
                 "text": "object"
               },
               "static": true,
-              "default": "{ pre: \"loadPlantUmlText\", \".puml\": \"importPlantUml\", \".json\": \"importJson\", }"
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ img: \"toImage\", pre: \"toPlantUmlText\", \".puml\": \"exportPlantUml\", \"image/svg+xml\": \"exportSvg\", \".json\": \"exportJson\", }"
-            },
-            {
-              "kind": "field",
-              "name": "actions",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ openSettings: { label: (widget: {msg: MsgFn}) => widget.msg(\"Configure diagrams\"), icon: \"Settings\", intent: \"default\" as const }, }"
+              "default": "{ pre: { from: \"loadPlantUmlText\", to: \"toPlantUmlText\" }, img: { to: \"toImage\" }, }"
             },
             {
               "kind": "field",

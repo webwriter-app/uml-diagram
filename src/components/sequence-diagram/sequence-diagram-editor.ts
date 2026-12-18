@@ -48,7 +48,7 @@ import {
     type Diagram, type SequenceValidationIssue
 } from "../../model/sequence-diagram/sequence-rules";
 import canvasAlertStyles from "../shared/canvas-alert.styles";
-import { printWebglScenes } from "../shared/print-scene";
+import { fitSceneForPrint } from "../shared/print-scene";
 import styles from "./sequence-diagram-editor.styles";
 import { GlobalSettings } from "../../model/global-settings/global-settings-model";
 import { ZoomControls } from "../zoom-controls/zoom-controls";
@@ -207,7 +207,7 @@ export class SequenceEditor extends LitElementWw {
     connectedCallback() {
         super.connectedCallback();
         this.#printing = new AbortController();
-        printWebglScenes(this, this.#printing.signal, this.#viewport);
+        fitSceneForPrint(this, this.#printing.signal, this.#viewport);
     }
 
     disconnectedCallback() {

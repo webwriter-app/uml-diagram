@@ -1,10 +1,10 @@
-import type { MsgFn } from "@lit/localize";
+import { checkFileSize } from "@webwriter/widget/messages/shared";
 import { LitElementWw } from "@webwriter/lit";
 import { localizer } from "@webwriter/lit/localize";
 import { sourceLocale, targetLocales } from "../../localization/generated/locale-codes";
 import { html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import '@shoelace-style/shoelace/dist/themes/light.css';
+import '@webwriter/lit/shoelace.css';
 import { ClassObjectContainer } from "../components/class-object-diagram/class-object-container";
 import { ClassSettings } from "../model/class-object-diagram/class-settings-model";
 import { SequenceDiagramContainer } from "../components/sequence-diagram/sequence-diagram-container";
@@ -44,34 +44,29 @@ export class WebwriterUmlDiagram extends LitElementWw {
         "diagram-tabs": DiagramTabs,
     };
 
-    static options = {
-        diagramType: {
-            type: "select" as const,
-            label: (widget: {msg: MsgFn}) => widget.msg("Diagram to show"),
-            options: [
-                { value: "class-diagram", label: (widget: {msg: MsgFn}) => widget.msg("Class diagram") },
-                { value: "object-diagram", label: (widget: {msg: MsgFn}) => widget.msg("Object diagram") },
-                { value: "sequence-diagram", label: (widget: {msg: MsgFn}) => widget.msg("Sequence diagram") },
-            ],
-        },
-    };
+    get options() {
+        return {
+            diagramType: {
+                type: "select" as const,
+                label: this.msg("Diagram to show"),
+                options: [
+                    { value: "class-diagram", label: this.msg("Class diagram") },
+                    { value: "object-diagram", label: this.msg("Object diagram") },
+                    { value: "sequence-diagram", label: this.msg("Sequence diagram") },
+                ],
+            },
+            importPlantUml: { type: "file" as const, accept: ".puml", label: { _: "Import PlantUML", de: "PlantUML importieren" } },
+            importJson: { type: "file" as const, accept: ".json", label: { _: "Import JSON", de: "JSON importieren" } },
+            exportPlantUml: { type: "button" as const, label: { _: "Export PlantUML", de: "PlantUML exportieren" } },
+            exportSvg: { type: "button" as const, label: { _: "Export SVG", de: "SVG exportieren" } },
+            exportJson: { type: "button" as const, label: { _: "Export JSON", de: "JSON exportieren" } },
+            openSettings: { type: "button" as const, label: this.msg("Configure diagrams"), icon: "Settings", intent: "default" as const },
+        };
+    }
 
-    static convertFrom = {
-        pre: "loadPlantUmlText",
-        ".puml": "importPlantUml",
-        ".json": "importJson",
-    };
-
-    static convertTo = {
-        img: "toImage",
-        pre: "toPlantUmlText",
-        ".puml": "exportPlantUml",
-        "image/svg+xml": "exportSvg",
-        ".json": "exportJson",
-    };
-
-    static actions = {
-        openSettings: { label: (widget: {msg: MsgFn}) => widget.msg("Configure diagrams"), icon: "Settings", intent: "default" as const },
+    static conversions = {
+        pre: { from: "loadPlantUmlText", to: "toPlantUmlText" },
+        img: { to: "toImage" },
     };
 
     /** @internal Localization controller */
@@ -291,7 +286,8 @@ export class WebwriterUmlDiagram extends LitElementWw {
     }
 
     /** @internal Reads a PlantUML file completely and returns the function that applies it */
-    async importPlantUml(file: File): Promise<() => void> {
+    async importPlantUml([file]: File[]): Promise<() => void> {
+        await checkFileSize(this, file);
         const result = parsePlantUml(await file.text(), this.msg);
         return () => this._applyPlantUml(result);
     }
@@ -344,7 +340,8 @@ export class WebwriterUmlDiagram extends LitElementWw {
     }
 
     /** @internal Reads a JSON file completely and returns the function that applies it */
-    async importJson(file: File): Promise<() => void> {
+    async importJson([file]: File[]): Promise<() => void> {
+        await checkFileSize(this, file);
         let data: Record<string, any>;
         try {
             data = JSON.parse(await file.text());
