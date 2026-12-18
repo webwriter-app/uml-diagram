@@ -29,6 +29,9 @@ export default css`
     }
 
     sl-icon-button::part(base) {
+        box-sizing: border-box;
+        min-inline-size: 24px;
+        min-block-size: 24px;
         padding: var(--sl-spacing-2x-small);
     }
 

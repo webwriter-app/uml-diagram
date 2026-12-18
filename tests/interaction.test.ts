@@ -93,12 +93,15 @@ for (const mode of modes) {
       const box = node.getBoundingClientRect();
       const from = { x: box.left + box.width / 2, y: box.top + 12 };
       const x = editor.diagram.node("1").pos_x;
+      // The starting zoom fits the diagram to the available width.
+      const scene = editor.shadowRoot.querySelector("ww-scene");
+      const to = { x: from.x + scene.toClient(40, 0).x - scene.toClient(0, 0).x, y: from.y };
       touch(node, "pointerdown", from);
       touch(node, "pointermove", { x: from.x + 6, y: from.y + 6 });
       await frames();
-      touch(node, "pointermove", { x: from.x + 40, y: from.y });
+      touch(node, "pointermove", to);
       await frames();
-      touch(node, "pointerup", { x: from.x + 40, y: from.y });
+      touch(node, "pointerup", to);
       await until(() => Math.abs(editor.diagram.node("1").pos_x - (x + 40)) < 3, "moved by touch");
       assert.equal(editor.selectedKey, "1", "a touch select");
     });
@@ -164,29 +167,42 @@ for (const mode of modes) {
       const zoomed = nodes().map((r: DOMRect) => Math.round(r.width));
       assert.isFalse(inside(), "the zoomed view cuts the diagram off");
       window.dispatchEvent(new Event("beforeprint"));
-      await frames(5);
-      assert.isTrue(inside(), "every class is inside the scene while printing");
-      window.dispatchEvent(new Event("afterprint"));
+      try {
+        await frames(5);
+        assert.isTrue(inside(), "every class is inside the scene while printing");
+        window.dispatchEvent(new Event("beforeprint"));
+      } finally {
+        window.dispatchEvent(new Event("afterprint"));
+      }
       await frames(5);
       assert.deepEqual(nodes().map((r: DOMRect) => Math.round(r.width)), zoomed, "the zoom is restored");
     });
 
-    it("before printing a WebGL canvas is copied to an ordinary one, after printing it is back", async function () {
-      const host = await mount(mode);
-      const editor = await ready(host);
-      const scene = editor.shadowRoot.querySelector("ww-scene");
-      await frames(5);
-      const canvases = () => scene.shadowRoot ? scene.shadowRoot.querySelectorAll("canvas").length : 0;
-      const before = canvases();
-      window.dispatchEvent(new Event("beforeprint"));
-      const during = canvases();
-      const shown = [...(scene.shadowRoot?.querySelectorAll("canvas") ?? [])].filter((c: any) => c.style.display !== "none").length;
-      window.dispatchEvent(new Event("afterprint"));
-      assert.equal(canvases(), before, "the copy is removed after printing");
-      if (before === 0) return;
-      assert.equal(during, before * 2, "a copy for every canvas");
-      assert.equal(shown, before, "only the copies are shown");
-    });
+    for (const html of [undefined, sequenceSnippet]) {
+      it(`prints the ${html ? "sequence" : "class"} diagram once and restores its canvas`, async function () {
+        const host = await mount(mode, { html });
+        const editor = html ? (await sequenceReady(host)).editor : await ready(host);
+        const scene = editor.shadowRoot.querySelector("ww-scene");
+        await frames(5);
+        const canvases = (): HTMLCanvasElement[] => [...scene.shadowRoot.querySelectorAll("canvas")];
+        const visible = (canvas: HTMLCanvasElement) => canvas.checkVisibility({ visibilityProperty: true });
+        const before = canvases();
+        if (!before.length) assert.isNotNull(scene.shadowRoot.querySelector('svg[part~="drawing"]'), "the SVG renderer needs no canvas");
+        window.dispatchEvent(new Event("beforeprint"));
+        try {
+          const during = canvases();
+          const copies = during.filter(canvas => !before.includes(canvas));
+          assert.lengthOf(during, before.length * 2, "one print copy per canvas");
+          assert.lengthOf(copies, before.length, "each original is still present");
+          assert.isTrue(before.every(canvas => !visible(canvas)), "the originals are hidden");
+          assert.isTrue(copies.every(canvas => visible(canvas) && canvas.getContext("2d") !== null), "the copies are visible 2D canvases");
+        } finally {
+          window.dispatchEvent(new Event("afterprint"));
+        }
+        assert.sameOrderedMembers(canvases(), before, "only the original canvases remain");
+        assert.isTrue(before.every(visible), "the original canvases are visible again");
+      });
+    }
   });
 }
 

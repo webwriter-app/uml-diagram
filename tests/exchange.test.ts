@@ -13,7 +13,7 @@ const relations = (host: any) => {
   const nodes = JSON.parse(host.classDiagramData).drawflow.Home.data;
   return Object.values<any>(nodes).flatMap(node => Object.values<any>(node.outputs ?? {}).flatMap(port => port.connections.map((c: any) => ({ from: node.data.name, to: nodes[c.node].data.name, ...c.data }))));
 };
-const apply = async (host: any, key: string, text: string, name = "x.puml") => (await host[key](file(text, name)))();
+const apply = async (host: any, key: string, text: string, name = "x.puml") => (await host[key]([file(text, name)]))();
 
 for (const mode of modes) {
   describe(`<webwriter-uml-diagram> conversions (${mode} mode)`, function () {
@@ -23,9 +23,13 @@ for (const mode of modes) {
     it("declares its conversions", async function () {
       const host = await mount(mode);
       const widget = host.constructor as any;
-      assert.hasAllKeys(widget.convertFrom, ["pre", ".puml", ".json"]);
-      assert.hasAllKeys(widget.convertTo, ["img", "pre", ".puml", "image/svg+xml", ".json"]);
-      for (const method of [...Object.values<string>(widget.convertFrom), ...Object.values<string>(widget.convertTo)]) assert.isFunction(host[method], method);
+      assert.deepEqual(widget.conversions, {
+        pre: { from: "loadPlantUmlText", to: "toPlantUmlText" },
+        img: { to: "toImage" },
+      });
+      for (const conversion of Object.values<Record<string, string>>(widget.conversions)) {
+        for (const method of Object.values(conversion)) assert.isFunction(host[method], method);
+      }
     });
 
     it("exports the class diagram as PlantUML", async function () {
@@ -99,7 +103,7 @@ for (const mode of modes) {
     it("imports a PlantUML class diagram: types, members, multiplicities and relation kinds", async function () {
       const host = await mount(mode);
       const before = host.sequenceModelData;
-      const run = await host.importPlantUml(file(fixtures.class, "shop.puml"));
+      const run = await host.importPlantUml([file(fixtures.class, "shop.puml")]);
       assert.notInclude(host.classDiagramData, "Payable", "nothing changes before the function runs");
       run();
       await until(() => host.classDiagramData.includes("Payable"), "class data");
@@ -169,7 +173,7 @@ for (const mode of modes) {
       const before = host.classDiagramData;
       for (const [text, pattern] of [[fixtures.invalid, /not a PlantUML/], [fixtures.empty, /no diagram/]] as const) {
         let error: any;
-        try { await host.importPlantUml(file(text, "bad.puml")); } catch (caught) { error = caught; }
+        try { await host.importPlantUml([file(text, "bad.puml")]); } catch (caught) { error = caught; }
         assert.match(error?.message ?? "", pattern);
       }
       assert.equal(host.classDiagramData, before);
@@ -246,7 +250,7 @@ for (const mode of modes) {
       const before = JSON.stringify(host.sequenceModelData);
       for (const text of ["{", "[1]", '{"unrelated": 1}', '{"sequenceModelData": {"lifelines": 1}}']) {
         let error: any;
-        try { await host.importJson(file(text, "x.json", "application/json")); } catch (caught) { error = caught; }
+        try { await host.importJson([file(text, "x.json", "application/json")]); } catch (caught) { error = caught; }
         assert.ok(error, text);
       }
       assert.equal(JSON.stringify(host.sequenceModelData), before);

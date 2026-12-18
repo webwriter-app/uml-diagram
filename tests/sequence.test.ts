@@ -7,14 +7,25 @@ import { lifelineBounds, messageBounds, START_X, SLOT_SPACING } from "../src/mod
 
 mocha.setup(getMochaConfig());
 
+// Checks & Tests places this frame offscreen. Let Pixi follow the test viewport.
+const NativeObserver = window.IntersectionObserver;
+before(() => {
+  if (window === window.top) return;
+  window.IntersectionObserver = class extends NativeObserver {
+    constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+      super(callback, { root: document, ...options });
+    }
+  };
+});
+after(() => { window.IntersectionObserver = NativeObserver; });
+
 /** The client position of a scene position, scrolled into the window first */
 function point(scene: any, x: number, y: number): { x: number; y: number } {
-  let at = scene.toClient(x, y);
-  if (at.y < 20 || at.y > window.innerHeight - 20) {
-    window.scrollBy(0, at.y - window.innerHeight / 2);
-    at = scene.toClient(x, y);
-  }
-  return at;
+  const at = scene.toClient(x, y);
+  const dx = at.x < 20 || at.x > innerWidth - 20 ? at.x - innerWidth / 2 : 0;
+  const dy = at.y < 20 || at.y > innerHeight - 20 ? at.y - innerHeight / 2 : 0;
+  if (dx || dy) window.scrollBy(dx, dy);
+  return scene.toClient(x, y);
 }
 const item = (editor: any, key: string) => editor.shadowRoot.querySelector(`[data-ww-key="${key}"]`) as HTMLElement;
 /** The events the editor tells its controller about */

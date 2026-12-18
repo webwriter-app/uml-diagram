@@ -142,7 +142,7 @@ describe("<webwriter-uml-diagram> declarations", function () {
   it("the options and actions of the widget are declared", async function () {
     const host = await mount("edit");
     assert.equal(host.options?.diagramType?.type, "select", "option");
-    assert.ok(host.actions?.openSettings, "action");
+    assert.ok(host.options?.openSettings, "action");
   });
 });
 

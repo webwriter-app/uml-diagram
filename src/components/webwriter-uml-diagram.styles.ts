@@ -8,7 +8,7 @@ export default css`
 
         /* Theme: the text color and the accent of the document, with today's colors as the fallback */
         --uml-ink: var(--ww-text-color, var(--sl-color-neutral-900));
-        --uml-accent: var(--ww-theme-accent-1, var(--sl-color-primary-600));
+        --uml-accent: var(--ww-theme-accent-1, var(--sl-color-primary-700));
 
         display: block;
         height: 600px;

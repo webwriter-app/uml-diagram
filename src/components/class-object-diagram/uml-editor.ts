@@ -30,7 +30,7 @@ import { cancelOnOutsideInteraction } from "../shared/cancel-on-outside-interact
 import { ConfirmDialog, ConfirmOptions } from "../shared/confirm-dialog";
 import { Point, Box, RelationEnds, routeMidpoint } from "../../model/class-object-diagram/route-geometry";
 import { straightRoutes } from "../../model/class-object-diagram/straight-routes";
-import { printWebglScenes } from "../shared/print-scene";
+import { fitSceneForPrint } from "../shared/print-scene";
 
 /** custom type for relation mode */
 type InteractionType =
@@ -154,7 +154,7 @@ export class UMLEditor extends LitElementWw {
     connectedCallback() {
         super.connectedCallback();
         this.#printing = new AbortController();
-        printWebglScenes(this, this.#printing.signal, this.#viewport);
+        fitSceneForPrint(this, this.#printing.signal, this.#viewport);
     }
 
     disconnectedCallback() {

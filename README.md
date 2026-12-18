@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Uml Diagram (`@webwriter/uml-diagram@2.2.0`)
-[License: MIT](LICENSE) · Version 2.2.0 · `npm install @webwriter/uml-diagram`
+# UML Diagram (`@webwriter/uml-diagram@2.3.0`)
+[License: MIT](LICENSE) · Version 2.3.0 · `npm install @webwriter/uml-diagram`
 
 Create and practice UML class, object, and sequence diagrams.
 <!-- webwriter:metadata:end -->
@@ -957,7 +957,7 @@ start empty (the sequence diagram with one lifeline).
 **Methods:**
 - `openSettings()`: Opens the dialog with all settings, as the "Configure diagrams" action does
 
-**Editing config:** `label: UML Diagram` · `importFormats: .puml, .json` · `exportFormats: .puml, image/svg+xml, .json`
+**Editing config:** `label: UML Diagram`
 
 ## Examples
 Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
@@ -987,4 +987,4 @@ Examples and templates that WebWriter inserts as they are: Library Loan (`@webwr
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

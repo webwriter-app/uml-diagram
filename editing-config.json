@@ -298,16 +298,7 @@
             "sw": "Mchoro wa UML",
             "ha": "Zanen UML",
             "af": "UML-diagram"
-        },
-        "importFormats": [
-            ".puml",
-            ".json"
-        ],
-        "exportFormats": [
-            ".puml",
-            "image/svg+xml",
-            ".json"
-        ]
+        }
     },
     "./snippets/library-loan": {
         "label": {
